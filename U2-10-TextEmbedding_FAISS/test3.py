@@ -67,4 +67,4 @@ for cn in cleaned_news:
     )
 
 chunks = splitter.split_documents(cleaned_news)
-print(chunks)
+print(chunks) 
