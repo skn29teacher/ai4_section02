@@ -29,3 +29,10 @@ def main()->None:
         "상큼한 소비뇽 블랑은 해산물 샐러드나 흰살 생선 요리에 적합하다.",
         "파이썬의 리스트 컴프리헨션은 반복문을 간결하게 작성하는 문법이다.",        
     ]
+    q_vec = np.array(emb.embed_query(query),dtype=np.float32)  # (1596,)
+    c_vecs = np.array(emb.embed_documents(candidates), dtype=np.float32) # (3,1596)
+    print(f"질의 : {query}\n" + "="*75)
+    print(cosine_similarity(q_vec,c_vecs[0]))
+
+if __name__=="__main__":
+    main()    
