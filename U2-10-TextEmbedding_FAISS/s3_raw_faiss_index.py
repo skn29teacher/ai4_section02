@@ -9,6 +9,8 @@ import os
 import faiss
 from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
+import numpy as np
+
 
 load_dotenv(".env", override=True)
 
