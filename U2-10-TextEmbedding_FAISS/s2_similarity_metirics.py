@@ -18,3 +18,14 @@ def euclidean_distance(a: np.ndarray, b: np.ndarray) -> float:
 
 def inner_product(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.dot(a, b))
+
+def main()->None:
+    emb = OpenAIEmbeddings(
+        model = os.getenv('OPENAI_EMBEDDING_MODEL'),        
+    )
+    query = "스테이크와 어울리는 묵직한 레드 와인 추천"
+    candidates = [
+       "나파 밸리 카베르네 소비뇽은 탄탄한 타닌과 블랙커런트 향으로 소고기 스테이크와 완벽하다.",
+        "상큼한 소비뇽 블랑은 해산물 샐러드나 흰살 생선 요리에 적합하다.",
+        "파이썬의 리스트 컴프리헨션은 반복문을 간결하게 작성하는 문법이다.",        
+    ]
