@@ -85,3 +85,8 @@ query = 'AI AGENT'
 
 for doc,score in vector_store.similarity_search_with_score(query, k=3):
     print(doc.page_content, score)
+
+
+# 이후에 해볼 기능
+# 문서를 동적으로 즉 외부에서 가져오기 (pdf  pdfloader를 이용)
+# FAISS 벡터를 저장하고 있지 않은데 저장하고 다음에 실행할때는 저장된 FAISS 사용하기
