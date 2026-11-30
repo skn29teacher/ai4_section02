@@ -1,0 +1,20 @@
+# 유클리드거리 : 두 벡터 끝점 사이의 직선거리 값이 작을수록(0에 가깝게) 유사
+# 내적 : 각 원소를 곱해 합산한 값
+# 코사인 유사도 : 두 벡터사이의 각도에 대한 코사인 값 -1 ~ 1사이의 값을 가짐
+# L2 정규화 : 모든 벡터의 단위 길이를 정규화(동일한 길이로 맞춤)
+
+import os
+import numpy as np
+from dotenv import load_dotenv
+from langchain_openai import OpenAIEmbeddings
+
+def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+
+def euclidean_distance(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.linalg.norm(a - b))
+
+
+def inner_product(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.dot(a, b))
