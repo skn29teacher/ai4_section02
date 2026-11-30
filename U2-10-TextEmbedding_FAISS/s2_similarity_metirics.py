@@ -19,9 +19,12 @@ def euclidean_distance(a: np.ndarray, b: np.ndarray) -> float:
 def inner_product(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.dot(a, b))
 
-def main()->None:
+load_dotenv('.env',override=True)
+
+def main()->None:    
     emb = OpenAIEmbeddings(
-        model = os.getenv('OPENAI_EMBEDDING_MODEL'),        
+        model = os.getenv('OPENAI_EMBEDDING_MODEL'),       
+        api_key= os.getenv('OPENAI_API_KEY')
     )
     query = "스테이크와 어울리는 묵직한 레드 와인 추천"
     candidates = [
@@ -32,7 +35,12 @@ def main()->None:
     q_vec = np.array(emb.embed_query(query),dtype=np.float32)  # (1596,)
     c_vecs = np.array(emb.embed_documents(candidates), dtype=np.float32) # (3,1596)
     print(f"질의 : {query}\n" + "="*75)
-    print(cosine_similarity(q_vec,c_vecs[0]))
+    for idx, (text,vec) in enumerate(zip(candidates, c_vecs), start=1):
+        cos = cosine_similarity(q_vec,vec)
+        l2 = euclidean_distance(q_vec,vec)
+        ip = inner_product(q_vec,vec)
+        print(f"[후보 {idx}] {text[:42]}...")
+        print(f"    Cosine={cos:.4f}(높을수록 유사) | L2={l2:.4f}(낮을수록 유사) | ip = {ip:.4f}\n")
 
 if __name__=="__main__":
     main()    
