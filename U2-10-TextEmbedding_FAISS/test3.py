@@ -67,4 +67,21 @@ for cn in cleaned_news:
     )
 
 chunks = splitter.split_documents(cleaned_pages)
-print(chunks) 
+
+
+# 임베딩 모델을 가져와서 임베딩해서 vectordb에 저장  : FAISS
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+import os
+from dotenv import load_dotenv
+load_dotenv('.env')
+
+embeddings = OpenAIEmbeddings(
+    model=os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
+    api_key=os.getenv("OPENAI_API_KEY"),
+)
+from langchain_community.vectorstores import FAISS
+vector_store = FAISS.from_documents(chunks, embeddings)
+query = 'AI AGENT'
+
+for doc,score in vector_store.similarity_search_with_score(query, k=3):
+    print(doc.page_content, score)
