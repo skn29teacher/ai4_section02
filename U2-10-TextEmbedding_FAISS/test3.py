@@ -43,3 +43,28 @@ search_text = 'AI AGENT'
 print(search_text in news)
 
 # FAISS --> 의미기반 벡터검색   ai agent  질문하면  
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_core.documents import Document
+
+cleaned_pages: list[Document] = []
+
+splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500,
+        chunk_overlap=80,
+        separators=["\n\n", "\n", ". ", " ", ""],
+    )
+
+cleaned_news = [content for content in news.splitlines() if content]
+for cn in cleaned_news:
+    cleaned_pages.append(
+        Document(
+            page_content=cn,
+            metadata={            
+                "file_type": "pdf"            
+            },
+        )
+    )
+
+chunks = splitter.split_documents(cleaned_news)
+print(chunks)
