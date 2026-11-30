@@ -124,3 +124,8 @@ def load_and_search_pdf_store() -> None:
 if __name__ == "__main__":
     build_and_save_faiss_from_pdf(PDF_PATH)
     load_and_search_pdf_store()
+
+
+# 문서를 잘게 쪼개서 -> 저장 ->검색
+# 문서 로드(loader pdf) -> FAISS 인덱싱 ->사용자 질의 -> 유사도기반으로 설정한 k값개수만큼 문서를 반환
+# LLM을 통해 사용자 질의(한국어)로 FAISS에 등록된 문서들을 검새해서 답변을 한국어      
