@@ -1,4 +1,4 @@
-# docker run -d  --name campus-postgres-memory  -e POSTGRES_USER=postgres  -e POSTGRES_PASSWORD=postgres  -e POSTGRES_DB=ai_memory_db  -p 5432:5432   postgres:16
+# docker run -d  --name campus-postgres-memory  -e POSTGRES_USER=postgres  -e POSTGRES_PASSWORD=postgres  -e POSTGRES_DB=ai_memory_db  -p 6000:5432   postgres:16
 # pip install -U python-dotenv pydantic "psycopg[binary,pool]" langchain langchain-core langchain-openai langchain-postgres langgraph langgraph-checkpoint-postgres langsmith
 # 세션메모리 : 3계층 구조
     # 세션 메타데이터 계층 : 어떤 사용자가 언제 세션을 생성했고 누적요약과 상태를 관리
@@ -6,13 +6,11 @@
     # 에이전트 상태 체크포인트 계층 : 다중 턴 도구 호출도중에 상태 스냅샷 저장해 중단 지점부터 재개
 
 import os
-from pathlib import Path
-
 import psycopg
 from dotenv import load_dotenv
 from langchain_postgres import PostgresChatMessageHistory
 
-load_dotenv(Path(__file__).with_name('.env'))
+load_dotenv('.env',override=True)
 POSTGRES_URI = os.getenv('POSTGRES_URI')
 
 def init_database_tables() -> None:
