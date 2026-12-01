@@ -18,7 +18,7 @@ def process_message(state:MemoryBotState)->Dict[str,Any]:
     name = state.user_name
     # 간단한 이름 추출 규칙
     if "이름은 " in msg and "야" in msg:
-        extracted = msg.split("이름은 ")[18].split("야").strip()
+        extracted = msg.split("이름은 ")[1].split("야")[0].strip()
         name = extracted
         bot_res = f"반가워요, {name}님! 이름을 기억했습니다."
     elif "내 이름이 뭐지?" in msg or "내 이름을 알아?" in msg:
@@ -47,3 +47,9 @@ graph = worflow.compile(checkpointer=checkpointer)
 thread_config = {"configurable" : {"thread_id":"user_session_01"}}
 # 첫번째 대화 : 이름 전달
 res1 = graph.invoke({"user_message" : "내 이름은 홍길동이야"},thread_config  )
+print("응답1:",res1["response"])
+print("현재저장된 이름:",res1["user_name"])
+
+# 두번째 대화 : 기억 확인
+res2 = graph.invoke({"user_message" : "내 이름이 뭐지?"},thread_config  )
+print("응답2:",res2["response"])
