@@ -6,16 +6,21 @@
     # 에이전트 상태 체크포인트 계층 : 다중 턴 도구 호출도중에 상태 스냅샷 저장해 중단 지점부터 재개
 
 import os
+from pathlib import Path
+
 import psycopg
 from dotenv import load_dotenv
 from langchain_postgres import PostgresChatMessageHistory
 
-load_dotenv('.env')
+load_dotenv(Path(__file__).with_name('.env'))
 POSTGRES_URI = os.getenv('POSTGRES_URI')
 
-def init_database_tables()->None:
-    '''LangChain 메세지 테이블 및 세션 메타/감사 테이블 생성'''
+def init_database_tables() -> None:
+    if not POSTGRES_URI:
+        raise SystemExit('실습 폴더의 .env에 POSTGRES_URI를 설정하세요.')
+
     with psycopg.connect(POSTGRES_URI, autocommit=True) as conn:
+        conn.execute('SELECT 1')
         # 1 대화 이력 테이블 생성
         PostgresChatMessageHistory.create_tables(conn,'chat_message_store')
 
@@ -28,8 +33,8 @@ def init_database_tables()->None:
                     user_id varchar(128) not null,
                     title varchar(255) default '새 대화',
                     running_summary text default '',
-                    created_at timestampz default now(),
-                    updated_at timestampz default now()
+                    created_at timestamptz default now(),
+                    updated_at timestamptz default now()
                 );
             """
             )
@@ -47,11 +52,11 @@ def init_database_tables()->None:
                     session_id varchar(128) not null,
                     user_id varchar(128) not null,
                     event_type varchar(64) not null,
-                    created_at timestampz default now()
+                    created_at timestamptz default now()
                 );
             """
             )
-    print(f"postgreSQL 데이블 초기화 완료 : chat_message_store, chat_sessions, session_audit_logs")
+    print('PostgreSQL 테이블 초기화 완료')
 
 if __name__ == "__main__":
     init_database_tables()
