@@ -55,3 +55,7 @@ def init_database_tables()->None:
 
 if __name__ == "__main__":
     init_database_tables()
+
+# 컨테이너 확인
+# docker desktop container 에서    ... 누르고 터미널 접속
+# psql -U postgres -d ai_memory_db  -> postgresSQL에 접속
