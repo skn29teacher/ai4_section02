@@ -11,10 +11,10 @@ from langchain_core.messages import HumanMessage, SystemMessage, trim_messages
 from langchain_openai import ChatOpenAI
 from langchain_postgres import PostgresChatMessageHistory
 
-from s1_postgres_schema_setup import init_database_tables
+from s1_postgres_chema_setup import init_database_tables
 
 load_dotenv(".env", override=True)
-POSTGRES_URI = os.getenv("POSTGRES_URI", "postgresql://postgres:postgres@localhost:5432/ai_memory_db")
+POSTGRES_URI = os.getenv("POSTGRES_URI", "postgresql://postgres:postgres@localhost:6000/ai_memory_db")
 
 
 def update_running_summary(conn: psycopg.Connection, scoped_uuid: str, old_summary: str, messages: list) -> str:
