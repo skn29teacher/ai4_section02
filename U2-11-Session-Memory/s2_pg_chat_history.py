@@ -11,7 +11,7 @@ from langchain_postgres import PostgresChatMessageHistory
 from s1_postgres_chema_setup import init_database_tables
 
 load_dotenv('.env',override=True)
-POSTGRES_URI = os.get('POSTGRES_URI')
+POSTGRES_URI = os.getenv('POSTGRES_URI')
 
 def make_session_uuid(raw_session_key:str)->str:
     '''임의의 세션 키 문자열을 PostgresChatMessageHistory가 요구하는 uuid 문자열로 반환'''
