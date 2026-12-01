@@ -1,49 +1,49 @@
-# langGraph : LLM 흐름을 그래프구조(State, Node, Edge) 정의
-# State(상태) : 그래프전체를 순환하면서 노드간에 공유되는 데이터 스키마 - pydantic
-# Node : 특정 작업단위  state를 인자로 받아 로직을 수행한뒤 변경할 상태값을 딕셔너리 형태로 반환
-# Edges : 노드간의 실행순서를 정함
-    # 일반엣지(add_edge) : START 노드에서 첫 노드로 이동, 노드 A에서 B로 단방향 이동
-    # 조건부엣지(add_contiditional_edge) : 특정 노드의 결과값이나 LLM판단여부에 따라서 
-        # 다음 노드로 분기
-# Checkpointer & ThreadID: 상태의 영속성담당.. 각 실행 스탭마다 상태 스냅샷을 저장해서 
-    # 멀티턴 대화 유지나 장애 발생시 복구 가능
+# 체크포인터 기반 멀티턴 대화 메모리
+# 대화 내용이나 사용자 정보를 기억하도록 InMemoryServer 체크포인터와 thread_id를 적용
 
-# 기본 그래프구조
-from typing_extensions import TypedDict
-from langgraph.graph import StateGraph, START,END
+from typing import Dict, Any
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import  InMemorySaver
+from pydantic import BaseModel, Field
 
-#1. State 정의 : 노드간 주고받는 데이터 규격
-class SimpleState(TypedDict):
-    text: str
-    step_count : int
+# 1. 상태 정의(사용자 입력, 이름, 최종답변)
+class MemoryBotState(BaseModel):
+    user_message:str = Field(default="", description="사용자 입력")
+    user_name : str = Field(default="", description="기억된 사용자 이름")
+    response:str =Field(default="", description="봇 응답")
 
-#2. 노드 함수 정의 : 상태를 받아 업ㄷ이트할 필드 반환
-def step_one(state: SimpleState):
-    print("--- 1단계 ---")
-    return {
-        'text':state["text"] + " ->1단계 완료",
-        'step_count': state['step_count'] + 1
+# 2. 메세지 처리 노드(이름 기억 로직)
+def process_message(state:MemoryBotState)->Dict[str,Any]:
+    msg = state.user_message
+    name = state.user_name
+    # 간단한 이름 추출 규칙
+    if "이름은 " in msg and "야" in msg:
+        extracted = msg.split("이름은 ")[18].split("야").strip()
+        name = extracted
+        bot_res = f"반가워요, {name}님! 이름을 기억했습니다."
+    elif "내 이름이 뭐지?" in msg or "내 이름을 알아?" in msg:
+        if name:
+            bot_res = f"당신의 이름은 {name}입니다."
+        else:
+            bot_res = "아직 이름을 알려주시 않았어요"
+    else:
+        bot_res = f"{msg}라고 말씀하셨군요!"
+    return{
+        "user_name" : name,
+        "response":bot_res
     }
 
-def step_two(state: SimpleState):
-    print("--- 2단계 ---")
-    return {
-        'text':state["text"] + " ->2단계 완료",
-        'step_count': state['step_count'] + 1
-    }
+# 3. 그래프 생성 및 체크포인터 연결
+checkpointer = InMemorySaver()
+worflow = StateGraph(MemoryBotState)
+worflow.add_node("process_message",process_message)
 
-# 3 그래프 빌더 생성 및 노드/엣지 연결
-builder = StateGraph(SimpleState)
-builder.add_node('step_one',step_one)
-builder.add_node('step_two',step_two)
+worflow.add_edge(START,"process_message")
+worflow.add_edge("process_message",END)
 
-builder.add_edge(START,"step_one")
-builder.add_edge("step_one","step_two")
-builder.add_edge("step_two",END)
+graph = worflow.compile(checkpointer=checkpointer)
 
-# 4.빌더 컴파일 및 실행
-graph =  builder.compile()
-initial_input = {"text":"시작", "step_count":0}
-result = graph.invoke(initial_input)
-
-print(result)
+# 4 thread_id를 사용한 대화 실행
+thread_config = {"configurable" : {"thread_id":"user_session_01"}}
+# 첫번째 대화 : 이름 전달
+res1 = graph.invoke({"user_message" : "내 이름은 홍길동이야"},thread_config  )
