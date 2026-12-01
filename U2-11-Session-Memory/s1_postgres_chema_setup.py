@@ -59,3 +59,16 @@ if __name__ == "__main__":
 # 컨테이너 확인
 # docker desktop container 에서    ... 누르고 터미널 접속
 # psql -U postgres -d ai_memory_db  -> postgresSQL에 접속
+
+# 명령어	설명
+# \l	전체 데이터베이스 목록
+# \c ai_memory_db	데이터베이스 선택
+# \dt	현재 스키마의 테이블 목록
+# \dt *.*	모든 스키마의 테이블 목록
+# \d	데이터베이스 객체 목록
+# \d 테이블명	테이블 구조 및 컬럼 확인
+# \du	사용자 및 권한 확인
+# \dn	스키마 목록 확인
+# \conninfo	현재 접속 정보 확인
+# \x	데이터 세로 출력 모드 전환
+# \q	PostgreSQL 접속 종료
