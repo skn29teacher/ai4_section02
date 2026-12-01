@@ -53,3 +53,18 @@ print("현재저장된 이름:",res1["user_name"])
 # 두번째 대화 : 기억 확인
 res2 = graph.invoke({"user_message" : "내 이름이 뭐지?"},thread_config  )
 print("응답2:",res2["response"])
+
+
+################ inmemory 를 제거한 테스트  이름을 기억 못함 ##################
+graph = worflow.compile()
+
+# 4 thread_id를 사용한 대화 실행
+thread_config = {"configurable" : {"thread_id":"user_session_01"}}
+# 첫번째 대화 : 이름 전달
+res1 = graph.invoke({"user_message" : "내 이름은 홍길동이야"}  )
+print("\n\n응답1:",res1["response"])
+print("현재저장된 이름:",res1["user_name"])
+
+# 두번째 대화 : 기억 확인
+res2 = graph.invoke({"user_message" : "내 이름이 뭐지?"})
+print("응답2:",res2["response"])
