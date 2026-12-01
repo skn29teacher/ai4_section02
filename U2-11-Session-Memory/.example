@@ -1,0 +1,11 @@
+OPENAI_API_KEY=sk-proj-여기에_본인_OPENAI_키_입력
+OPENAI_LLM_MODEL=gpt-4o-mini
+
+# PostgreSQL 접속 URI (psycopg v3 표준 형식)
+POSTGRES_URI=postgresql://postgres:postgres@localhost:5432/ai_memory_db
+
+# 선택 사항: LangSmith 관측성 연동
+LANGSMITH_TRACING=true
+LANGSMITH_ENDPOINT=https://apac.api.smith.langchain.com
+LANGSMITH_PROJECT=postgres-session-memory-lab
+LANGSMITH_API_KEY=
