@@ -15,7 +15,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
 load_dotenv(".env", override=True)
-POSTGRES_URI = os.getenv("POSTGRES_URI", "postgresql://postgres:postgres@localhost:5432/ai_memory_db")
+POSTGRES_URI = os.getenv("POSTGRES_URI", "postgresql://postgres:postgres@localhost:6000/ai_memory_db")
 
 
 class AgentState(TypedDict):
