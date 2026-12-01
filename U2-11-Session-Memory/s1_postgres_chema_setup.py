@@ -1,2 +1,57 @@
 # docker run -d  --name campus-postgres-memory  -e POSTGRES_USER=postgres  -e POSTGRES_PASSWORD=postgres  -e POSTGRES_DB=ai_memory_db  -p 5432:5432   postgres:16
 # pip install -U python-dotenv pydantic "psycopg[binary,pool]" langchain langchain-core langchain-openai langchain-postgres langgraph langgraph-checkpoint-postgres langsmith
+# 세션메모리 : 3계층 구조
+    # 세션 메타데이터 계층 : 어떤 사용자가 언제 세션을 생성했고 누적요약과 상태를 관리
+    # 대화 메세지 계층 : Humanmessage Aimessage Toolmessage 를 시간순으로 영구 적재
+    # 에이전트 상태 체크포인트 계층 : 다중 턴 도구 호출도중에 상태 스냅샷 저장해 중단 지점부터 재개
+
+import os
+import psycopg
+from dotenv import load_dotenv
+from langchain_postgres import PostgresChatMessageHistory
+
+load_dotenv('.env')
+POSTGRES_URI = os.getenv('POSTGRES_URI')
+
+def init_database_tables()->None:
+    '''LangChain 메세지 테이블 및 세션 메타/감사 테이블 생성'''
+    with psycopg.connect(POSTGRES_URI, autocommit=True) as conn:
+        # 1 대화 이력 테이블 생성
+        PostgresChatMessageHistory.create_tables(conn,'chat_message_store')
+
+        # 2.세션 메타데이터 및 누적 요약 관리 테이블
+        with conn.cursor() as cur:
+            cur.execute(
+            """
+                create table if not exists chat_sessions(
+                    session_id varchar(128) primary key,
+                    user_id varchar(128) not null,
+                    title varchar(255) default '새 대화',
+                    running_summary text default '',
+                    created_at timestampz default now(),
+                    updated_at timestampz default now()
+                );
+            """
+            )
+            cur.execute(
+            """
+                create index if not exists idx_chat_sessions_user_id
+                on chat_sessions(user_id);
+            """
+            )
+            # 3 운영 감사 및 도구 호출 이력 테이블
+            cur.execute(
+            """
+                create table if not exists session_audit_logs(
+                    log_id bigserial primary key,
+                    session_id varchar(128) not null,
+                    user_id varchar(128) not null,
+                    event_type varchar(64) not null,
+                    created_at timestampz default now()
+                );
+            """
+            )
+    print(f"postgreSQL 데이블 초기화 완료 : chat_message_store, chat_sessions, session_audit_logs")
+
+if __name__ == "__main__":
+    init_database_tables()
