@@ -1,3 +1,10 @@
+# 하이브리드 검색(벡터 + 한국어 키워드) & RRF 순위
+# 벡터검색의 한계 : 고유명사, 제품코드, 전문용어(법률용어), 한국어 복합어
+# RRF(Reciprocal Rank Fusion): 서로 스케일이 다른 벡터 검색순위와 키워드 검색순위를 결합 점수가 상위권이 문서
+#  1 / 60+벡터검색순위 + 1/60+키워드 검색순위
+# 팁 : 대용량 한국어 키워드 검색 PostgreSQL  확장 pg_bigm(바이그램 인덱스) 또는 ParadeDB pg_search
+
+
 import os
 from pathlib import Path
 import psycopg
