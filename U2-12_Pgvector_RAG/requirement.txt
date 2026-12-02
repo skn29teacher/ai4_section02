@@ -1,6 +1,7 @@
 python-dotenv 
 datasets 
-pydantic "psycopg[binary,pool]" 
+pydantic 
+psycopg[binary,pool] 
 pgvector 
 langchain 
 langchain-core 
