@@ -11,8 +11,8 @@ def load_chunked_korquad(doc_count:int = 5) ->list[Document]:
     ds = load_dataset("KorQuAD/squad_kor_v1",split="train")
     splitter = RecursiveCharacterTextSplitter(
         chunk_size = 300,
-        chunk_overlap=60,
-        separators = ["\n\n","\n" , ". " , ", "]
+        chunk_overlap=20,
+        separators = ["\n\n","\n" , " " , ""]
     )
     seen_contexts : set[str] = set()
     seen_titles : set[str] = set()
@@ -51,5 +51,5 @@ if __name__=="__main__":
     docs = load_chunked_korquad(doc_count=3)
     print(f'총 3개 원본문서에서 {len(docs)}개의 청크 생성 완료')
     for d in docs[:4]:
-        print(f'{d.metadata["title"]} {d.metadata["chunk_index"]+1} / {d.metadata["total_chunks"]} 글자쉬{len(d.page_content)}')
+        print(f'{d.metadata["title"]} {d.metadata["chunk_index"]+1} / {d.metadata["total_chunks"]} 글자수{len(d.page_content)}')
         print(f"        {d.page_content}")
