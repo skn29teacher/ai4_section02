@@ -52,8 +52,9 @@ def main() -> None:
         )
         print("HNSW 인덱스 생성 완료")
 
-        # 2. 샘플 쿼리 벡터 1건 추출 (오타 수정: wine_reviews_vec)
-        sample = conn.execute("SELECT embedding FROM wine_reviews_vec LIMIT 1;").fetchone()
+        # 2. 샘플 쿼리 벡터 1건 추출
+        # sample = conn.execute("SELECT embedding FROM wine_reviews_vec LIMIT 1;").fetchone()
+        sample = conn.execute("SELECT embedding FROM wine_reviews_vec;").fetchone()
         vec_str = str(sample[0])
 
         # 3. 캐시 워밍업 (첫 실행 디스크 I/O 편차 최소화)
