@@ -9,4 +9,6 @@ docker run -d ^
   -p 5432:5432 ^
   pgvector/pgvector:pg16
 
+pip install -U python-dotenv datasets pydantic "psycopg[binary,pool]" pgvector langchain langchain-core langchain-openai langchain-postgres langchain-text-splitters langsmith  
+
 '''
