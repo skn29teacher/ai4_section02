@@ -80,6 +80,6 @@ def main(sample_limit:int = 50)->None:
 
 
 if __name__=="__main__":
-    main()
+    main(100)
 
 # 출력을 LLM전달해서 한국어로 자연스러운 문장으로 출력하도록 try~~~    
