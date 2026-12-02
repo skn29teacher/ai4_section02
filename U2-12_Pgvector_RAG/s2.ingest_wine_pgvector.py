@@ -2,84 +2,106 @@ import os
 from pathlib import Path
 import psycopg
 from datasets import load_dataset
+from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
 from pgvector.psycopg import register_vector
-from dotenv import load_dotenv
-load_dotenv('.env',override=True)
-PG_URI = os.getenv('PG_PSYCOPG_URI')
-EMBED_MODEL = os.getenv('OPENAI_EMBEDDING_MODEL')
 
-def main(sample_limit:int = 50)->None:
-    print('1. hugginface 와인리뷰 데이터셋 로딩중.......')
-    ds = load_dataset("james-burton/wine_reviews",split="train")
-    
-    valid_row = [
-        r for r in ds.select(range(min(sample_limit,len(ds)))) 
-            if (r.get('description') or "").strip()
-    ]
+load_dotenv(Path(__file__).with_name(".env"), override=True)
 
-    texts = [
-        f"Variety: {r.get('variety') or 'Unknown'} | Contry: {r.get('country') or 'Unknown'} | "
-        f"Points : {r.get('points') or 0} | Review : {r['description'].strip()}"
-        for r in valid_row
-    ]
+PG_PSYCOPG_URI = os.getenv("PG_PSYCOPG_URI")
+EMBED_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+SAMPLE_LIMIT = 50
 
-    print(f'2. OpenAI 임베딩 모델{EMBED_MODEL}로 {len(texts)}건 벡터 변환중....')
-    embeddings =  OpenAIEmbeddings(model=EMBED_MODEL)
-    vectors = embeddings.embed_documents(texts)
 
-    with psycopg.connect(PG_URI,autocommit=True) as conn:
-        conn.execute('create extension if not exists vector;')
-        register_vector(conn)
-
-        conn.execute('Drop table if exists wine_reviews_vec;')
-        conn.execute(
-        """
-            create table wine_reviews_vec(
-                id bigserial primary key,
-                variety text not null,
-                country text not null,
-                points integer not null,
-                content text not null,
-                embedding vector(1536) not null
-            )
-        """
+def load_wine_samples(limit: int = SAMPLE_LIMIT) -> list[dict]:
+    """Hugging Face에서 실제 와인 리뷰 데이터셋을 로드해 정제합니다."""
+    ds = load_dataset("james-burton/wine_reviews", split=f"train[:{limit * 2}]")
+    cleaned: list[dict] = []
+    for row in ds:
+        desc = str(row.get("description") or "").strip()
+        variety = str(row.get("variety") or "Unknown").strip()
+        country = str(row.get("country") or "Unknown").strip()
+        points = int(row.get("points") or 0)
+        if not desc:
+            continue
+        cleaned.append(
+            {
+                "country": country,
+                "variety": variety,
+                "points": points,
+                "description": desc,
+            }
         )
-        for row,txt,vec in zip(valid_row,texts,vectors):
-            conn.execute(
+        if len(cleaned) >= limit:
+            break
+    return cleaned
+
+
+def main() -> None:
+    if not PG_PSYCOPG_URI:
+        raise ValueError(".env 파일에 PG_PSYCOPG_URI가 필요합니다.")
+
+    records = load_wine_samples(SAMPLE_LIMIT)
+    embeddings = OpenAIEmbeddings(model=EMBED_MODEL)
+    vectors = embeddings.embed_documents([r["description"] for r in records])
+    dim = len(vectors[0])
+
+    with psycopg.connect(PG_PSYCOPG_URI, autocommit=True) as conn:
+        conn.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+        register_vector(conn)
+        conn.execute("DROP TABLE IF EXISTS wine_reviews_vec;")
+        conn.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS wine_reviews_vec (
+                id SERIAL PRIMARY KEY,
+                country TEXT NOT NULL,
+                variety TEXT NOT NULL,
+                points INTEGER NOT NULL,
+                description TEXT NOT NULL,
+                embedding vector({dim}) NOT NULL
+            );
+            """
+        )
+        # 반복 실행 시 중복 적재 방지
+        conn.execute("TRUNCATE TABLE wine_reviews_vec RESTART IDENTITY;")
+
+        with conn.cursor() as cur:
+            cur.executemany(
                 """
-                    insert into wine_reviews_vec(variety,country,points,content,embedding)
-                    values(%s,%s,%s,%s,%s);
+                INSERT INTO wine_reviews_vec (country, variety, points, description, embedding)
+                VALUES (%s, %s, %s, %s, %s);
                 """,
-                (
-                 str(row.get('variety') or 'Unknown'),
-                 str(row.get('country') or 'Unknown'),
-                 int(row['points'])if row.get("points") is not None else 0,
-                 txt,
-                 vec
-                ),
+                [
+                    (r["country"], r["variety"], r["points"], r["description"], vec)
+                    for r, vec in zip(records, vectors)
+                ],
             )
-        korean_query = '해산물과 버터 마늘 새우에 어울리는 상큼한 시트러스 화이트 와인'
-        q_vec = embeddings.embed_query(korean_query)
+        print(f"wine_reviews_vec 테이블에 {len(records)}건({dim}차원) 적재 완료")
 
-        results = conn.execute(
-        """
-            select variety, country, points, 1-(embedding <=> %s::vector) as cosine_simularity,
-            content
-            from wine_reviews_vec
-            order by embedding <=> %s::vector
-            limit 3;
-        """,
-        (q_vec,q_vec)
+        # 메타데이터 필터(points >= 88) + 코사인 유사도 검색
+        query_text = "fruity red wine with dark cherry and smooth oak finish"
+        query_vec = embeddings.embed_query(query_text)
+
+        hits = conn.execute(
+            """
+            SELECT
+                country,
+                variety,
+                points,
+                round((1 - (embedding <=> %s::vector))::numeric, 4) AS similarity,
+                left(description, 90) AS snippet
+            FROM wine_reviews_vec
+            WHERE points >= 88
+            ORDER BY embedding <=> %s::vector
+            LIMIT 3;
+            """,
+            (query_vec, query_vec),
         ).fetchall()
-    print(f'\n 3. 한국어 질문 검색 결과 : {korean_query}')
-    for idx, (variety, country, points,cosine_simularity,content) in enumerate(results, start=1):
-        print(f'[{idx}위] 유사도:{cosine_simularity:.4f} | 품종:{variety} {country} {points}점')
-        print(f"        내용 = {content[:100]}...")
+
+        print(f"\n[질의] {query_text}")
+        for country, variety, points, sim, snippet in hits:
+            print(f"  - [{sim}] {variety} ({country}, {points}점): {snippet}...")
 
 
-
-if __name__=="__main__":
-    main(100)
-
-# 출력을 LLM전달해서 한국어로 자연스러운 문장으로 출력하도록 try~~~    
+if __name__ == "__main__":
+    main()
