@@ -29,13 +29,13 @@ def main(sample_limit:int = 50)->None:
     vectors = embeddings.embed_documents(texts)
 
     with psycopg.connect(PG_URI,autocommit=True) as conn:
-        conn.execute('create extention if not exists vector;')
+        conn.execute('create extension if not exists vector;')
         register_vector(conn)
 
-        conn.execute('Drop table if exists wine_reivews_vec;')
+        conn.execute('Drop table if exists wine_reviews_vec;')
         conn.execute(
         """
-            create table wine_reivews_vec(
+            create table wine_reviews_vec(
                 id bigserial primary key,
                 variety text not null,
                 country text not null,
@@ -48,7 +48,7 @@ def main(sample_limit:int = 50)->None:
         for row,txt,vec in zip(valid_row,texts,vectors):
             conn.execute(
                 """
-                    insert into wine_reivews_vec(variety,country,points,countet,embedding)
+                    insert into wine_reviews_vec(variety,country,points,content,embedding)
                     values(%s,%s,%s,%s,%s);
                 """,
                 (
@@ -59,16 +59,27 @@ def main(sample_limit:int = 50)->None:
                  vec
                 ),
             )
-    korean_query = '해산물과 버터 마늘 새우에 어울리는 상큼한 시트러스 화이트 와인'
-    q_vec = embeddings.embed_query(korean_query)
+        korean_query = '해산물과 버터 마늘 새우에 어울리는 상큼한 시트러스 화이트 와인'
+        q_vec = embeddings.embed_query(korean_query)
 
-    results = conn.execute(
-    """
-        select variety, country, points, 1-(embedding <=> %s::vector) as cosine_simularity,
-        countent
-        from wine_reviews_vec
-        order by embedding <=> %s::vector
-        limit 3;
-    """,
-    (q_vec,q_vec)
-    ).fetchall()
+        results = conn.execute(
+        """
+            select variety, country, points, 1-(embedding <=> %s::vector) as cosine_simularity,
+            content
+            from wine_reviews_vec
+            order by embedding <=> %s::vector
+            limit 3;
+        """,
+        (q_vec,q_vec)
+        ).fetchall()
+    print(f'\n 3. 한국어 질문 검색 결과 : {korean_query}')
+    for idx, (variety, country, points,cosine_simularity,content) in enumerate(results, start=1):
+        print(f'[{idx}위] 유사도:{cosine_simularity:.4f} | 품종:{variety} {country} {points}점')
+        print(f"        내용 = {content[:100]}...")
+
+
+
+if __name__=="__main__":
+    main()
+
+# 출력을 LLM전달해서 한국어로 자연스러운 문장으로 출력하도록 try~~~    
