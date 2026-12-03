@@ -26,7 +26,7 @@ $$
 
 
 
-RAGAS v0.4 핵심 지표 완전 정복 (`ragas.metrics.collections`)
+## RAGAS v0.4 핵심 지표 완전 정복 (`ragas.metrics.collections`)
 
 ### 핵심 이론
 * **RAGAS v0.4 아키텍처 핵심 변화 (v0.1~v0.3과의 차이):**
