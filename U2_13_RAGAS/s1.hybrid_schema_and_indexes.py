@@ -11,6 +11,8 @@ import os
 import psycopg
 from dotenv import load_dotenv
 
+load_dotenv('.env',override=True)
+
 PG_PSYCOPG_URI = os.getenv('PG_PSYCOPG_URI')
 TABLE_NAME = 'korquad_hybrid_kb'
 VECTOR_DIM = 1536
