@@ -78,7 +78,7 @@ async def score_single_rag_result(
 
 async def main() -> None:
     gold = json.loads(GOLD_PATH.read_text(encoding="utf-8"))
-    sample = gold[0]
+    sample = gold[-1]
     rag_out = run_rag(sample["user_input"], mode="hybrid", top_k=3)
 
     evaluators = create_ragas_evaluators()
