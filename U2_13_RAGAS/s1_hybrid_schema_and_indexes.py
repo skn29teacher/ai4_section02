@@ -8,39 +8,44 @@
     # tsv_content 자동 갱신 동기화 실수 방지
 
 import os
+from pathlib import Path
 import psycopg
 from dotenv import load_dotenv
 
-load_dotenv('.env',override=True)
-
-PG_PSYCOPG_URI = os.getenv('PG_PSYCOPG_URI')
-TABLE_NAME = 'korquad_hybrid_kb'
+load_dotenv(Path(__file__).with_name(".env"), override=True)
+PG_PSYCOPG_URI = os.getenv("PG_PSYCOPG_URI")
+TABLE_NAME = "korquad_hybrid_kb"
 VECTOR_DIM = 1536
 
-def init_hybrid_schema(reset:bool=False)->None:
-    """pgvector + pg_trgm 확장과 하이브리드 검색용 테이블  복합 인덱스를 생성"""
+
+def init_hybrid_schema(reset: bool = False) -> None:
+    """pgvector + pg_trgm 확장과 하이브리드 검색용 테이블·복합 인덱스를 멱등하게 생성합니다."""
     if not PG_PSYCOPG_URI:
-        raise ValueError('.env PG_PSYCOPG_URI 설정확인')
-    with psycopg.connect(PG_PSYCOPG_URI,autocommit=True) as conn:
-        conn.execute("create extension if not exists vector;")
-        conn.execute("create extension if not exists pg_trgm;")
+        raise ValueError(".env 파일에 PG_PSYCOPG_URI가 설정되어 있지 않습니다.")
+
+    with psycopg.connect(PG_PSYCOPG_URI, autocommit=True) as conn:
+        conn.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+        conn.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm;")
+
         if reset:
-            conn.execute(f"drop table if exists {TABLE_NAME};")
+            conn.execute(f"DROP TABLE IF EXISTS {TABLE_NAME};")
+
         conn.execute(
             f"""
-            create table if not exists {TABLE_NAME}(
-                id serial primary key,
-                title text not null,
-                chunck_index integer not null,
-                total_chunks integer not null,
-                content text not null,
-                tsv_content tsvector generated always as (
-                    to_tsvector('simple',coalesce(title,'') || ' ' || coalesce(content,''))
-                )stored,
-                embedding vector({VECTOR_DIM}) not null
+            CREATE TABLE IF NOT EXISTS {TABLE_NAME} (
+                id SERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                chunk_index INTEGER NOT NULL,
+                total_chunks INTEGER NOT NULL,
+                content TEXT NOT NULL,
+                tsv_content tsvector GENERATED ALWAYS AS (
+                    to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, ''))
+                ) STORED,
+                embedding vector({VECTOR_DIM}) NOT NULL
             );
             """
         )
+
         # 1) 의미 유사도 검색용 HNSW 인덱스
         conn.execute(
             f"""
@@ -98,5 +103,4 @@ def init_hybrid_schema(reset:bool=False)->None:
 
 
 if __name__ == "__main__":
-    init_hybrid_schema(reset=False)
-
+    init_hybrid_schema(reset=True)
