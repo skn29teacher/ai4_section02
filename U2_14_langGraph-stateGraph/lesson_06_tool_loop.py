@@ -39,29 +39,35 @@ def build_agent(model: ChatOpenAI, tools: list[BaseTool], max_tool_rounds: int =
     instruction = SystemMessage(content=GUIDANCE)
 
     def initialize(state: AgentState):
+        print("1. initialize 호출")
         return {"tool_rounds": 0}
 
     def check_question(state: AgentState) -> Literal["model", "ask_question"]:
+        print('2. check_question:',AgentState,state["messages"][-1].text.strip())
         if state["messages"][-1].text.strip():
             return "model"
         return "ask_question"
 
     def ask_question(state: AgentState):
+        print('ask_question : ', AgentState)
         return {"messages": [AIMessage(content="무엇이 궁금한지 질문을 입력해 주세요.")]}
 
-    def call_model(state: AgentState):
+    def call_model(state: AgentState):        
         reply = model_with_tools.invoke([instruction, *state["messages"]])
+        print('call_model : ',reply)
         return {
             "messages": [reply],
             "tool_rounds": state["tool_rounds"] + int(bool(reply.tool_calls)),
         }
 
     def after_tools(state: AgentState) -> Literal["model", "finalize"]:
+        print("3. after_tools : ",state["tool_rounds"])
         if state["tool_rounds"] >= max_tool_rounds:
             return "finalize"
         return "model"
 
     def finalize(state: AgentState):
+        print('finalize : ', AgentState)
         final_instruction = SystemMessage(content=(
             "수업 안내 도우미로서 이미 받은 도구 결과에 근거해 한국어로 답하세요. "
             "조회하지 못한 부분은 확인하지 못했다고 알려 주세요."
