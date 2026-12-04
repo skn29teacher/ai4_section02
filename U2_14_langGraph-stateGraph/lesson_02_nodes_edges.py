@@ -11,7 +11,7 @@ class State(TypedDict):
     answer: NotRequired[str]
 
 
-def normalize(state: State) -> dict[str, str]:
+def normalize(state: State) -> dict[str, str]:  # 동 해 물 -> [동,해,물] -> 동 해 물
     return {"question": " ".join(state["question"].split())}
 
 
@@ -28,16 +28,16 @@ def main():
         ])
         return {"answer": reply.text}
 
-    builder = StateGraph(State)
+    builder = StateGraph(State)    
     builder.add_node("normalize", normalize)
-    builder.add_node("answer_question", answer_question)
+    builder.add_node("answer_question", answer_question)    
     builder.add_edge(START, "normalize")
     builder.add_edge("normalize", "answer_question")
     builder.add_edge("answer_question", END)
 
     graph = builder.compile()
     result = graph.invoke({"question": "  StateGraph는   어떤 역할을 하나요?  "})
-    print("정리한 질문:", repr(result["question"]))
+    print("정리한 질문:", repr(result["question"]), result["question"])
     print("답변:", result["answer"])
 
 

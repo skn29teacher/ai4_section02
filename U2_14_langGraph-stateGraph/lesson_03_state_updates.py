@@ -8,7 +8,7 @@ from course_settings import build_model
 
 class State(TypedDict):
     question: str
-    clean_question: NotRequired[str]
+    clean_question: NotRequired[str]  
     answer: NotRequired[str]
     status: NotRequired[str]
 
@@ -27,7 +27,7 @@ def main():
                 "이 설명을 바탕으로 한국어 한 문장으로 답하세요."
             )),
             HumanMessage(content=state["clean_question"]),
-        ])
+        ])        
         return {"answer": reply.text, "status": "answered"}
 
     builder = StateGraph(State)
@@ -38,7 +38,7 @@ def main():
     builder.add_edge("answer_question", END)
 
     graph = builder.compile()
-    result = graph.invoke({"question": "  Node와   Edge의 차이는 무엇인가요?  "})
+    result = graph.invoke({"question": "  Node와   Edge의 차이는            무엇인가요?  "})
     for key, value in result.items():
         print(f"{key} = {value!r}")
 
