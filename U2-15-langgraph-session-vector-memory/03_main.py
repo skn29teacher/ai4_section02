@@ -178,7 +178,7 @@ def search_user_memories(
     user_id: str,
     query: str,
     k: int = 3,
-    max_distance: float = 0.65,
+    max_distance: float = 0.7,
 ) -> list[tuple[Document, float]]:
     """
     특정 user_id 메타데이터로 필터링한 뒤 코사인 거리 기준 유사 기억을 반환합니다.
@@ -188,7 +188,7 @@ def search_user_memories(
         query=query,
         k=k,
         filter={"user_id": user_id},
-    )
+    )    
     return [(doc, score) for doc, score in raw_results if score <= max_distance]
 
 
@@ -222,7 +222,7 @@ def build_long_term_memory_graph(vector_store: Chroma) -> Any:
         recalled = [
             f"[출처:{doc.metadata.get('source_thread_id', '-')}, 유사도:{1.0 - dist:.2f}] {doc.page_content}"
             for doc, dist in matches
-        ]
+        ]        
         return {"recalled_memories": recalled}
 
     def chat_node(state: LongTermMemoryState) -> dict[str, Any]:
