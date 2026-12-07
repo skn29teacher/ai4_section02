@@ -10,9 +10,9 @@
 실행 환경: Windows + VS Code + .venv + Python 3.13
 실행 방법:
   - 일반 실행:
-      python session_03_vectordb_longterm_memory.py
+      python 03_main.py
   - ChromaDB 초기화 후 처음부터 다시 실행:
-      python session_03_vectordb_longterm_memory.py --reset
+      python 03_main.py --reset
 """
 
 from __future__ import annotations
@@ -114,6 +114,18 @@ def seed_long_term_memories(vector_store: Chroma) -> int:
                 metadata={
                     "user_id": "kim",
                     "source_thread_id": "session-day2",
+                    "category": "preference",
+                    "created_at": now_iso,
+                },
+            ),
+        ),
+        (
+            "mem-kim-04",
+            Document(
+                page_content="RAG를 개발할때  ChromaDB를 선호하고 LangGraphy 방식으로 개발을 하고 있다",
+                metadata={
+                    "user_id": "kim",
+                    "source_thread_id": "session-day3",
                     "category": "preference",
                     "created_at": now_iso,
                 },
