@@ -115,7 +115,7 @@ def evaluate_draft(
     result = structured_judge.invoke(
         [
             SystemMessage(content=JUDGE_SYSTEM_PROMPT),
-            HumanMessage(content=eval_prompt),
+            HumanMessage(content=eval_prompt),            
         ]
     )
     if not isinstance(result, JudgeVerdict):
