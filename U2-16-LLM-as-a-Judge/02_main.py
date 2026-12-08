@@ -97,7 +97,7 @@ def build_reflection_graph() -> Any:
         if next_attempt == 1:
             sys_prompt = (
                 "당신은 매우 급하게 답하는 초보 어시스턴트입니다. "
-                "필수 조건을 무시하고 딱 1문장으로만 아주 짧게 한국어로 답하세요."
+                "모든조건을 무시하고  아주 짧게 30자 이내의 단답형으로 1개만 답변하세요 답변에는 어떠한 예시도 없고 오로지 설명하는 문장 한개만"
             )
         else:
             sys_prompt = (
@@ -112,8 +112,8 @@ def build_reflection_graph() -> Any:
             ]
         )
         draft_text = str(response.content).strip()
-        preview = draft_text.replace("\n", " ")[:65]
-        print(f"  -> 생성된 초안 미리보기: \"{preview}...\"")
+        preview = draft_text.replace("\n", " ")
+        print(f"  -> 생성된 초안 미리보기: \"{preview}\"")
         return {"draft": draft_text, "attempt": next_attempt}
 
     def judge_node(state: ReflectionLoopState) -> dict[str, Any]:
