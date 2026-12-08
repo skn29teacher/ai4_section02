@@ -318,7 +318,7 @@ def main() -> None:
     for row in final_state["attempt_logs"]:
         verdict_txt = "PASS" if row["passed"] else ("과락" if row["critical_fail"] else "FAIL")
         print(
-            f"{row['attempt']:<5} | {row['accuracy']:<9} | {row['completeness']:<9} | "
+            f"{row['attempt']:<7} | {row['accuracy']:<9} | {row['completeness']:<9} | "
             f"{row['clarity']:<9} | {row['format_compliance']:<9} | "
             f"{row['weighted_score']:<8.2f} | {verdict_txt:<6} | {row['weakest_key']}"
         )
