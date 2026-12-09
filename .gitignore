@@ -9,3 +9,5 @@ outputs/*
 evidence/*
 REFERENCES.md
 *.csv
+*.sqlite
+*.jsonl
