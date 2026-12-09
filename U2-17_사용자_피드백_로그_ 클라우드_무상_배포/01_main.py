@@ -12,7 +12,7 @@
    함께 기록하는 데이터 구조를 설계한다.
 
 실행 환경: Windows + VS Code + .venv + Python 3.13
-실행 방법: streamlit run st_01_streaming_chatbot.py
+실행 방법: streamlit run 01_main.py
 """
 
 from __future__ import annotations
